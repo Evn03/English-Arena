@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Arena — соревнования по английскому</title>
+  <script>if(location.pathname.split('/').pop().toLowerCase()!=='auth.html')document.documentElement.style.visibility='hidden';</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">
+        <span class="logo__icon">EA</span>
+        <span class="logo__text">English Arena</span>
+      </a>
+      <nav class="nav">
+        <a href="#modes" class="nav__link">Режимы</a>
+        <a href="duel.html" class="nav__link">Дуэли</a>
+        <a href="#how" class="nav__link">Как проходит</a>
+        <a href="#rating" class="nav__link">Рейтинг</a>
+        <a href="#how" class="nav__link">О проекте</a>
+      </nav>
+      <div id="headerAuthBlock"></div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <p class="hero__badge">Геймификация + тестирование</p>
+        <h1 class="hero__title">Соревнуйся в знании английского языка</h1>
+        <p class="hero__subtitle">
+          Тренируйся, участвуй в турнирах, получай баллы, значки и обратную связь.
+          Игровые элементы дополняют обучение, а не заменяют его.
+        </p>
+        <div class="hero__actions">
+          <a href="#modes" class="btn btn--primary">Начать тренировку</a>
+          <a href="#how" class="btn btn--ghost">Как это работает</a>
+        </div>
+        <ul class="hero__stats">
+          <li><strong>15</strong> вопросов за 10 минут</li>
+          <li><strong>5</strong> форматов заданий</li>
+          <li><strong>∞</strong> попыток в тренировке</li>
+        </ul>
+      </div>
+            <div class="hero__card">
+        <div class="demo-info">
+          <h3 class="demo-info__title">Что внутри?</h3>
+          <ul class="demo-info__list">
+            <li>
+              <span class="demo-info__icon">📝</span>
+              <div>
+                <strong>Разные форматы</strong>
+                <p>Тесты, пропуски, чтение</p>
+              </div>
+            </li>
+            <li>
+              <span class="demo-info__icon">🏆</span>
+              <div>
+                <strong>Турниры и дуэли</strong>
+                <p>Соревнуйся с друзьями</p>
+              </div>
+            </li>
+            <li>
+              <span class="demo-info__icon">📈</span>
+              <div>
+                <strong>Обратная связь</strong>
+                <p>Разбор ошибок после раунда</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РЕЖИМЫ -->
+  <section class="section" id="modes">
+    <div class="container">
+      <h2 class="section__title">Режимы площадки</h2>
+      <p class="section__lead">Два основных режима: тренировка без соревнования и турнир по расписанию.</p>
+      <div class="grid grid--3">
+        <article class="mode-card">
+          <div class="mode-card__icon">🎯</div>
+          <h3>Тренировка</h3>
+          <p>Выполнение заданий без соревнования. Можно повторять темы, смотреть объяснения ошибок и готовиться к турнирам.</p>
+          <ul class="checklist">
+            <li>Неограниченное число попыток</li>
+            <li>Разбор каждой ошибки</li>
+            <li>Постепенное усложнение уровней</li>
+          </ul>
+          <a href="play.html?mode=training" class="btn btn--primary btn--block">Тренироваться</a>
+        </article>
+        <article class="mode-card mode-card--accent">
+          <div class="mode-card__icon">🏆</div>
+          <h3>Турнир</h3>
+          <p>Участие в соревновании по расписанию. Единые правила, ограниченное время, личный рейтинг по итогам.</p>
+          <ul class="checklist">
+            <li>15 вопросов за 10 минут</li>
+            <li>Разный вес заданий по сложности</li>
+            <li>При равенстве баллов — время</li>
+          </ul>
+          <a href="play.html?mode=tournament" class="btn btn--gold btn--block">Участвовать</a>
+        </article>
+                <article class="mode-card mode-card--duel">
+          <div class="mode-card__icon">⚔️</div>
+          <h3>Дуэли</h3>
+          <p>Соревнование один на один в реальном времени. Оба игрока получают одинаковые вопросы — побеждает тот, кто наберёт больше баллов.</p>
+          <ul class="checklist">
+            <li>Одинаковые вопросы для обоих</li>
+            <li>При равенстве баллов — время</li>
+            <li>Против друга или бота</li>
+          </ul>
+          <a href="duel.html" class="btn btn--duel btn--block">Вызвать на дуэль</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАК ПРОХОДИТ СОРЕВНОВАНИЕ -->
+  <section class="section section--muted" id="how">
+    <div class="container">
+      <h2 class="section__title">Как проходит соревнование</h2>
+      <ol class="steps">
+        <li class="step"><span class="step__num">1</span><p>Участник выбирает турнир или получает приглашение.</p></li>
+        <li class="step"><span class="step__num">2</span><p>Ознакомляется с правилами и временем выполнения.</p></li>
+        <li class="step"><span class="step__num">3</span><p>Отвечает на вопросы выбранной темы.</p></li>
+        <li class="step"><span class="step__num">4</span><p>Система проверяет ответы по заранее заданным критериям.</p></li>
+        <li class="step"><span class="step__num">5</span><p>Участник получает результат и обратную связь.</p></li>
+        <li class="step"><span class="step__num">6</span><p>Итоги формируют личный рейтинг.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ФОРМАТЫ ЗАДАНИЙ -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section__title">Форматы заданий</h2>
+      <div class="grid grid--3">
+        <div class="task-card"><span>🔘</span><h4>Выбор ответа</h4><p>Один или несколько правильных вариантов.</p></div>
+        <div class="task-card"><span>✏️</span><h4>Заполнение пропусков</h4><p>Вставьте слово или форму слова.</p></div>
+        <div class="task-card"><span>🔗</span><h4>Сопоставление</h4><p>Слова и переводы, пары и соответствия.</p></div>
+        <div class="task-card"><span>📐</span><h4>Грамматика</h4><p>Выбор грамматически верной конструкции.</p></div>
+        <div class="task-card"><span>📖</span><h4>Чтение</h4><p>Короткий текст с вопросами на понимание.</p></div>
+        <div class="task-card"><span>💬</span><h4>Обратная связь</h4><p>Результат + объяснение ошибки после раунда.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РЕЙТИНГ -->
+  <section class="section section--muted" id="rating">
+    <div class="container">
+      <h2 class="section__title">Таблица рейтинга</h2>
+      <p class="section__lead">Пример таблицы результатов после раунда. При равенстве баллов выше тот, кто ответил быстрее.</p>
+      <div class="table-wrap">
+        <table class="rating-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Участник</th>
+              <th>Баллы</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody id="globalLeaderboardBody">
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                Пока нет результатов. Станьте первым!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container cta__inner">
+      <h2>Готовы проверить свой английский?</h2>
+      <p>Выберите режим и начните — результат и обратная связь появятся сразу после раунда.</p>
+      <div class="cta__actions">
+        <a href="play.html?mode=training" class="btn btn--primary">Тренировка</a>
+        <a href="play.html?mode=tournament" class="btn btn--gold">Турнир</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФУТЕР -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a href="#" class="logo logo--small">
+          <span class="logo__icon">EA</span>
+          <span class="logo__text">English Arena</span>
+        </a>
+        <p class="footer__desc">Индивидуальный проект · Седалищев Оскар, 10 МИТ</p>
+      </div>
+      <div class="footer__links">
+        <a href="#modes">Режимы</a>
+        <a href="duel.html">Дуэли</a>
+        <a href="#how">Как проходит</a>
+        <a href="#rating">Рейтинг</a>
+        <a href="#how">О проекте</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__overlay" data-close></div>
+    <div class="modal__window" role="dialog" aria-modal="true">
+      <button class="modal__close" data-close aria-label="Закрыть">×</button>
+      <h3 class="modal__title" id="modalTitle">Режим</h3>
+      <p class="modal__text" id="modalText">Описание режима.</p>
+      <form class="modal__form" id="modalForm">
+        <label class="field">
+          <span>Ваше имя</span>
+          <input type="text" placeholder="Например, Оскар" required>
+        </label>
+        <label class="field">
+          <span>Тема</span>
+          <select>
+            <option>Vocabulary</option>
+            <option>Grammar</option>
+            <option>Reading</option>
+            <option>Mixed</option>
+          </select>
+        </label>
+                <label class="field">
+          <span>Соперник</span>
+          <select>
+            <option>Бот</option>
+            <option>Друг (по ссылке)</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block">Начать</button>
+      </form>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="ea.js"></script>
+  <script>
+    (async () => {
+      const header=document.getElementById('headerAuthBlock');
+      const tbody=document.getElementById('globalLeaderboardBody');
+      if (!EA.configured) { EA.showSetupError(); return; }
+      try {
+        const user=await EA.requireUser();
+        const profile=await EA.getProfile(user.id); header.innerHTML=`<div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer"><div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div><span>${EA.escape(profile.name)}</span></div>`;
+        const rows=await EA.leaderboard(10);
+        if (tbody) { tbody.innerHTML=''; rows.forEach((player,index)=>{ const tr=document.createElement('tr'); const date=new Date(player.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}); const me=user && player.auth_user_id===user.id; const rank=player.rank_name?`<span class="rank-badge rank-badge--${EA.escape(player.rank_class)}" style="margin-left:8px">${EA.escape(player.rank_name)}</span>`:''; tr.innerHTML=`<td>${index+1}</td><td>${EA.escape(player.player_name)} ${me?'<span style="font-size:12px;color:var(--primary)">(Вы)</span>':''} ${rank}</td><td><b>${player.points}</b></td><td>${date}</td>`; if(me) tr.style.background='#fffbeb'; tbody.appendChild(tr); }); }
+      } catch(error) { EA.showError(error); }
+    })();
+  </script>
+</body>
+</html>

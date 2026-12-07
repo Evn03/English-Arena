@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Игра — English Arena</title>
+  <script>if(location.pathname.split('/').pop().toLowerCase()!=='auth.html')document.documentElement.style.visibility='hidden';</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo">
+        <span class="logo__icon">EA</span>
+        <span class="logo__text">English Arena</span>
+      </a>
+      <button class="btn btn--outline" onclick="EA.logout()">Выйти из аккаунта</button>
+    </div>
+  </header>
+
+  <div class="game-container" id="gameContainer">
+    <!-- Шапка игры -->
+    <div class="game-header">
+      <h2 id="modeTitle">Режим</h2>
+      <div class="game-timer" id="timerDisplay">--:--</div>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="game-progress" id="progressDisplay">Вопрос 1 из 10</div>
+
+    <!-- Вопрос -->
+    <div class="game-question" id="questionText">Загрузка...</div>
+
+    <!-- Варианты -->
+    <div class="game-options" id="optionsContainer">
+      <!-- Сюда рендерятся кнопки -->
+    </div>
+
+    <!-- Действия -->
+    <div class="game-actions">
+      <button class="btn btn--primary" id="nextBtn" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- Экран результатов -->
+  <div class="game-container hidden" id="resultContainer">
+    <div class="result-screen">
+      <h2 id="resultTitle">Раунд завершён!</h2>
+      <div class="result-score" id="resultScore">0</div>
+      <p class="result-message" id="resultMsg"></p>
+      
+      <div class="result-details" id="resultDetails">
+        <!-- Таблица лидеров для турнира -->
+        <div id="leaderboardBlock" class="hidden">
+          <h3 style="margin-top:0;">Таблица лидеров</h3>
+          <table class="leaderboard" id="leaderboardTable">
+            <thead><tr><th>#</th><th>Игрок</th><th>Баллы</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" onclick="location.href='index.html'">На главную</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="ea.js"></script>
+  <script>
+    // Проверка авторизации через Supabase
+    let currentUser = null;
+    let currentProfile = null;
+    const authReady = (async () => { currentUser = await EA.requireUser(); currentProfile = await EA.getProfile(currentUser.id); })();
+
+    // Получаем режим из URL (training или tournament)
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode') || 'training';
+    const isTournament = mode === 'tournament';
+
+    // База вопросов (30 штук)
+    const allQuestions = [
+      // Лексика
+      { q: 'Перевод слова «improve»', options: ['ухудшать', 'улучшать', 'измерять', 'объяснять'], correct: 1 },
+      { q: 'Перевод слова «bargain»', options: ['ссора', 'выгодная покупка', 'баржа', 'берег'], correct: 1 },
+      { q: 'Перевод слова «although»', options: ['поэтому', 'хотя', 'однако', 'потому что'], correct: 1 },
+      { q: 'Перевод слова «challenge»', options: ['вызов', 'канал', 'шампанское', 'изменение'], correct: 0 },
+      { q: 'Перевод слова «require»', options: ['требовать', 'записывать', 'отвечать', 'повторять'], correct: 0 },
+      { q: 'Перевод слова «opportunity»', options: ['возможность', 'операция', 'оппозиция', 'оптимизм'], correct: 0 },
+      { q: 'Перевод слова «achieve»', options: ['достигать', 'атаковать', 'принимать', 'добавлять'], correct: 0 },
+      { q: 'Перевод слова «predict»', options: ['предсказывать', 'предотвращать', 'представлять', 'преувеличивать'], correct: 0 },
+      { q: 'Перевод слова «environment»', options: ['окружающая среда', 'инвентарь', 'оборудование', 'путешествие'], correct: 0 },
+      { q: 'Перевод слова «ancient»', options: ['древний', 'современный', 'удивительный', 'опасный'], correct: 0 },
+      
+      // Грамматика
+      { q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], correct: 1 },
+      { q: 'I am good ___ math.', options: ['in', 'on', 'at', 'for'], correct: 2 },
+      { q: 'Выберите верное время: I ___ here since 2020.', options: ['live', 'lived', 'have lived', 'am living'], correct: 2 },
+      { q: 'If it ___ tomorrow, we will stay home.', options: ['will rain', 'rained', 'is raining', 'rains'], correct: 3 },
+      { q: 'He is interested ___ music.', options: ['in', 'on', 'at', 'for'], correct: 0 },
+      { q: 'Выберите верный вариант: They ___ already left.', options: ['has', 'have', 'had', 'having'], correct: 1 },
+      { q: 'Выберите правильный предлог: I am looking forward ___ you.', options: ['to seeing', 'to see', 'seeing', 'see'], correct: 0 },
+      { q: 'I wish I ___ more time yesterday.', options: ['have', 'had', 'has', 'having'], correct: 1 },
+      { q: 'The book ___ by Mark Twain.', options: ['was written', 'wrote', 'is wrote', 'has writing'], correct: 0 },
+      { q: 'He asked me where I ___.', options: ['live', 'lived', 'do live', 'living'], correct: 1 },
+      
+      // Множественное число и формы
+      { q: 'Множественное число от «child»', options: ['childs', 'childrens', 'children', 'childes'], correct: 2 },
+      { q: 'Множественное число от «mouse»', options: ['mouses', 'mice', 'mices', 'mouse'], correct: 1 },
+      { q: 'Вторая форма глагола «go»', options: ['goed', 'gone', 'went', 'going'], correct: 2 },
+      { q: 'Третья форма глагола «eat»', options: ['ate', 'eated', 'eaten', 'eating'], correct: 2 },
+      { q: 'Сравнительная степень слова «good»', options: ['gooder', 'more good', 'better', 'best'], correct: 2 },
+      
+      // Чтение / понимание
+      { q: 'John is a student. He ___ at the university.', options: ['study', 'studies', 'studying', 'studied'], correct: 1 },
+      { q: 'Mary has a cat. ___ cat is black.', options: ['She', 'Her', 'Hers', 'He'], correct: 1 },
+      { q: 'They arrived ___ the airport at 5 PM.', options: ['in', 'at', 'on', 'to'], correct: 1 },
+      { q: 'I have been waiting ___ two hours.', options: ['since', 'for', 'during', 'from'], correct: 1 },
+      { q: 'Выберите правильный вариант: There ___ some milk in the fridge.', options: ['is', 'are', 'be', 'am'], correct: 0 }
+    ];
+
+    // Настройки в зависимости от режима
+    let questions = [];
+    let timeLimit = 0;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    
+    if (isTournament) {
+      document.getElementById('modeTitle').textContent = 'Турнир';
+      timeLimit = 10 * 60; // 10 минут
+      // Выбираем 15 случайных вопросов из 30
+      questions = [...allQuestions].sort(() => 0.5 - Math.random()).slice(0, 15); 
+    } else {
+      document.getElementById('modeTitle').textContent = 'Тренировка';
+      timeLimit = 0; // Без таймера
+      // Выбираем 10 случайных вопросов из 30
+      questions = [...allQuestions].sort(() => 0.5 - Math.random()).slice(0, 10); 
+      document.getElementById('timerDisplay').textContent = '∞';
+    }
+
+    // Запуск таймера (только для турнира)
+    if (isTournament) {
+      timeLeft = timeLimit;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!isTournament) return;
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    // Рендер вопроса
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      document.getElementById('progressDisplay').textContent = `Вопрос ${currentIndex + 1} из ${questions.length}`;
+      document.getElementById('questionText').textContent = q.q;
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      document.getElementById('nextBtn').disabled = true;
+      document.getElementById('nextBtn').textContent = currentIndex === questions.length - 1 ? 'Завершить' : 'Далее';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => selectOption(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    // Выбор ответа
+    function selectOption(selectedIdx, btn) {
+      if (answered) return;
+      answered = true;
+      
+      const q = questions[currentIndex];
+      const allBtns = document.querySelectorAll('.game-option');
+      
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add('correct');
+        if (i === selectedIdx && selectedIdx !== q.correct) b.classList.add('wrong');
+      });
+
+      if (selectedIdx === q.correct) {
+        score += 10;
+      }
+
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    // Следующий вопрос
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      currentIndex++;
+      if (currentIndex >= questions.length) {
+        finishGame();
+      } else {
+        authReady.then(renderQuestion).catch(error => EA.showError(error));
+      }
+    });
+
+    async function finishGame() {
+      if (window.gameFinished) return; window.gameFinished = true;
+      clearInterval(timerInterval);
+      document.getElementById('gameContainer').classList.add('hidden');
+      document.getElementById('resultContainer').classList.remove('hidden');
+      
+      document.getElementById('resultScore').textContent = score + ' баллов';
+      
+      if (isTournament) {
+        document.getElementById('resultMsg').textContent = 'Сохраняем результат и рассчитываем ваше место в общем рейтинге…';
+        document.getElementById('leaderboardBlock').classList.remove('hidden');
+        saveAndRenderLeaderboard().catch(error => {
+          document.getElementById('resultMsg').textContent = 'Не удалось сохранить результат: ' + (error.message || error);
+          EA.showError(error);
+        });
+      } else {
+        document.getElementById('resultMsg').textContent = 'Тренировка завершена. Вы можете попробовать снова!';
+        EA.recordResult({mode:'training', score, totalQuestions:questions.length}).catch(error => EA.showError(error));
+      }
+    }
+
+    async function saveAndRenderLeaderboard() {
+      const saved = await EA.recordResult({mode:'tournament', score, totalQuestions:questions.length});
+      const rankName = saved.rank_name || 'Бронза';
+      const rankClass = {'Платина':'platinum','Золото':'gold','Серебро':'silver','Бронза':'bronze'}[rankName] || 'bronze';
+      document.getElementById('resultMsg').innerHTML = `Ваш ранг: <span class="rank-badge rank-badge--${rankClass} rank-badge--lg">${EA.escape(rankName)}</span><br>Получено: ${score} очков. Всего: ${saved.total_points} очков.`;
+      const leaderboard=await EA.leaderboard(10);
+      const tbody=document.querySelector('#leaderboardTable tbody'); tbody.innerHTML='';
+      leaderboard.forEach((player,index)=>{
+        const tr=document.createElement('tr');
+        const rankHtml=player.rank_name?`<span class="rank-badge rank-badge--${EA.escape(player.rank_class)}" style="margin-left:8px">${EA.escape(player.rank_name)}</span>`:'';
+        tr.innerHTML=`<td>${index+1}</td><td>${EA.escape(player.player_name)} ${player.auth_user_id===currentUser?.id?'(Вы)':''} ${rankHtml}</td><td><b>${player.points}</b></td>`;
+        if(player.auth_user_id===currentUser?.id) tr.style.background='#fffbeb';
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Инициализация
+    authReady.then(renderQuestion).catch(error => EA.showError(error));
+  </script>
+</body>
+</html>

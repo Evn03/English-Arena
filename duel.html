@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дуэли — English Arena</title>
+  <script>if(location.pathname.split('/').pop().toLowerCase()!=='auth.html')document.documentElement.style.visibility='hidden';</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo">
+        <span class="logo__icon">EA</span>
+        <span class="logo__text">English Arena</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html#modes" class="nav__link">Режимы</a>
+        <a href="duel.html" class="nav__link nav__link--active">Дуэли</a>
+        <a href="index.html#how" class="nav__link">Как проходит</a>
+        <a href="index.html#rating" class="nav__link">Рейтинг</a>
+        <a href="index.html#about" class="nav__link">О проекте</a>
+      </nav>
+      <button class="btn btn--outline" onclick="location.href='index.html'">На главную</button>
+    </div>
+  </header>
+
+  <section class="section section--duel section--duel-page">
+    <div class="container">
+      <h2 class="section__title">Дуэли</h2>
+      <p class="section__lead">
+        Формат один на один: одинаковые вопросы, ограниченное время, мгновенный результат.
+        Побеждает тот, кто наберёт больше баллов; при равенстве — кто ответил быстрее.
+      </p>
+
+      <div class="duel">
+        <div class="duel__player duel__player--you">
+          <div class="duel__avatar">🧑‍🎓</div>
+          <h3 class="duel__name">Вы</h3>
+          <p class="duel__score" id="youScore">0</p>
+          <span class="badge badge--blue">Игрок 1</span>
+        </div>
+
+        <div class="duel__vs">
+          <span class="duel__vs-text">VS</span>
+          <div class="duel__timer" id="duelTimer">00:30</div>
+          <p class="duel__round" id="duelRound">Раунд 1 из 5</p>
+        </div>
+
+        <div class="duel__player duel__player--enemy">
+          <div class="duel__avatar" id="enemyAvatar">🤖</div>
+          <h3 class="duel__name" id="enemyName">Бот</h3>
+          <p class="duel__score" id="enemyScore">0</p>
+          <span class="badge badge--gold">Игрок 2</span>
+        </div>
+      </div>
+
+      <div class="duel__question" id="duelQuestion">Нажмите «Начать дуэль», чтобы получить первый вопрос.</div>
+
+      <div class="duel__options" id="duelOptions"></div>
+
+      <div class="duel__actions">
+        <button class="btn btn--duel" id="startDuelBtn">Начать дуэль</button>
+        <button class="btn btn--light" id="resetDuelBtn">Сбросить</button>
+      </div>
+
+      <p class="duel__hint">Демо-режим: бот отвечает с задержкой, результат считается локально.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a href="index.html" class="logo logo--small">
+          <span class="logo__icon">EA</span>
+          <span class="logo__text">English Arena</span>
+        </a>
+        <p class="footer__desc">Индивидуальный проект · Седалищев Оскар, 10 МИТ</p>
+      </div>
+      <div class="footer__links">
+        <a href="index.html#modes">Режимы</a>
+        <a href="duel.html">Дуэли</a>
+        <a href="index.html#how">Как проходит</a>
+        <a href="index.html#rating">Рейтинг</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="ea.js"></script>
+  <script>
+    // ===== РЕЖИМ ДУЭЛИ =====
+    (function () {
+      let signedInUser = null;
+      const authReady = EA.requireUser().then(user => { signedInUser = user; return user; }).catch(error => { EA.showError(error); throw error; });
+      const questions = [
+        { q: 'Перевод слова «improve»', options: ['ухудшать', 'улучшать', 'измерять', 'объяснять'], correct: 1 },
+        { q: 'Выберите верную форму: She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], correct: 1 },
+        { q: 'Перевод слова «bargain»', options: ['ссора', 'выгодная покупка', 'баржа', 'берег'], correct: 1 },
+        { q: 'Выберите верный предлог: I am good ___ math.', options: ['in', 'on', 'at', 'for'], correct: 2 },
+        { q: 'Перевод слова «although»', options: ['поэтому', 'хотя', 'однако', 'потому что'], correct: 1 }
+      ];
+
+      const startBtn = document.getElementById('startDuelBtn');
+      const resetBtn = document.getElementById('resetDuelBtn');
+      const questionEl = document.getElementById('duelQuestion');
+      const optionsEl = document.getElementById('duelOptions');
+      const youScoreEl = document.getElementById('youScore');
+      const enemyScoreEl = document.getElementById('enemyScore');
+      const timerEl = document.getElementById('duelTimer');
+      const roundEl = document.getElementById('duelRound');
+
+      let youScore = 0;
+      let enemyScore = 0;
+      let current = 0;
+      let timer = null;
+      let timeLeft = 30;
+      let locked = false;
+      let started = false;
+      let botTimeout = null;
+
+      function updateScores() {
+        youScoreEl.textContent = youScore;
+        enemyScoreEl.textContent = enemyScore;
+      }
+
+      function startTimer() {
+        clearInterval(timer);
+        timeLeft = 30;
+        timerEl.textContent = '00:30';
+        timer = setInterval(() => {
+          timeLeft--;
+          timerEl.textContent = `00:${String(timeLeft).padStart(2, '0')}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            if (!locked) enemyScore += 10;
+            nextQuestion();
+          }
+        }, 1000);
+      }
+
+      function renderQuestion() {
+        locked = false;
+        const item = questions[current];
+        roundEl.textContent = `Раунд ${current + 1} из ${questions.length}`;
+        questionEl.textContent = item.q;
+        optionsEl.innerHTML = '';
+
+        item.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => answer(idx, btn));
+          optionsEl.appendChild(btn);
+        });
+
+        startTimer();
+
+        const botDelay = 4000 + Math.random() * 4000;
+        clearTimeout(botTimeout);
+        botTimeout = setTimeout(() => {
+          if (!locked) {
+            locked = true;
+            const botRight = Math.random() > 0.35;
+            if (botRight) enemyScore += 10;
+            updateScores();
+            if (botRight) {
+              const correctBtn = optionsEl.children[questions[current].correct];
+              if (correctBtn) correctBtn.classList.add('option--correct');
+            }
+            setTimeout(nextQuestion, 900);
+          }
+        }, botDelay);
+      }
+
+      function answer(idx, btn) {
+        if (locked) return;
+        locked = true;
+        clearInterval(timer);
+        clearTimeout(botTimeout);
+        const item = questions[current];
+        if (idx === item.correct) {
+          youScore += 10;
+          btn.classList.add('option--correct');
+        } else {
+          btn.classList.add('option--wrong');
+          const correctBtn = optionsEl.children[item.correct];
+          if (correctBtn) correctBtn.classList.add('option--correct');
+        }
+        updateScores();
+        setTimeout(nextQuestion, 900);
+      }
+
+      function nextQuestion() {
+        current++;
+        if (current >= questions.length) {
+          finishDuel();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function finishDuel() {
+        clearInterval(timer);
+        clearTimeout(botTimeout);
+        let result;
+        if (youScore > enemyScore) result = '🏆 Вы победили!';
+        else if (youScore < enemyScore) result = '😔 Бот победил.';
+        else result = '🤝 Ничья.';
+        questionEl.textContent = `${result} Итог: ${youScore} : ${enemyScore}`;
+        if (signedInUser) EA.recordResult({mode:'duel', score:youScore, totalQuestions:questions.length, opponentScore:enemyScore}).catch(error => EA.showError(error));
+        optionsEl.innerHTML = '';
+        startBtn.textContent = 'Играть снова';
+        started = false;
+      }
+
+      function startDuel() {
+        youScore = 0;
+        enemyScore = 0;
+        current = 0;
+        started = true;
+        updateScores();
+        startBtn.textContent = 'Дуэль идёт...';
+        renderQuestion();
+      }
+
+      startBtn.addEventListener('click', async () => {
+        if (!started) { try { await authReady; startDuel(); } catch(e) {} }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        clearTimeout(botTimeout);
+        youScore = 0;
+        enemyScore = 0;
+        current = 0;
+        locked = false;
+        started = false;
+        updateScores();
+        questionEl.textContent = 'Нажмите «Начать дуэль», чтобы получить первый вопрос.';
+        optionsEl.innerHTML = '';
+        timerEl.textContent = '00:30';
+        roundEl.textContent = 'Раунд 1 из 5';
+        startBtn.textContent = 'Начать дуэль';
+      });
+    })();
+  </script>
+</body>
+</html>

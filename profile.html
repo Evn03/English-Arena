@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — English Arena</title>
+  <script>if(location.pathname.split('/').pop().toLowerCase()!=='auth.html')document.documentElement.style.visibility='hidden';</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo">
+        <span class="logo__icon">EA</span>
+        <span class="logo__text">English Arena</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html#modes" class="nav__link">Режимы</a>
+        <a href="duel.html" class="nav__link">Дуэли</a>
+        <a href="index.html#rating" class="nav__link">Рейтинг</a>
+      </nav>
+      <div id="headerAuthBlock"></div>
+    </div>
+  </header>
+
+  <section class="section profile-section">
+    <div class="container">
+      <h1 class="section__title" style="text-align: left;">Личный кабинет</h1>
+      
+      <div class="profile-grid">
+        
+        <!-- Левая колонка: Профиль -->
+        <aside class="profile-card">
+          <div class="profile-card__avatar" id="profileAvatar">?</div>
+          <h2 class="profile-card__name" id="profileName">Имя</h2>
+          <p class="profile-card__email" id="profileEmail">email</p>
+          
+          <!-- Блок статистики -->
+          <div class="profile-stats">
+            <div class="stat-box">
+              <span class="stat-box__value" id="statTournaments">0</span>
+              <span class="stat-box__label">Турниров</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box__value" id="statBest">0</span>
+              <span class="stat-box__label">Лучший балл</span>
+            </div>
+          </div>
+
+          <!-- Блок ранга -->
+          <div class="profile-rank-box">
+            <p>Ваш лучший ранг</p>
+            <div id="profileRank">—</div>
+          </div>
+
+          <!-- Кнопка выхода -->
+          <button class="btn btn--danger btn--block" onclick="logout()">Выйти из аккаунта</button>
+        </aside>
+
+        <!-- Правая колонка: История -->
+        <main class="profile-content">
+          <div class="history-card">
+            <h3>История игр</h3>
+            <div id="historyList" class="history-list">
+              <!-- Сюда рендерится история -->
+            </div>
+          </div>
+        </main>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a href="index.html" class="logo logo--small">
+          <span class="logo__icon">EA</span>
+          <span class="logo__text">English Arena</span>
+        </a>
+        <p class="footer__desc">Индивидуальный проект · Седалищев Оскар, 10 МИТ</p>
+      </div>
+      <div class="footer__links">
+        <a href="index.html">Главная</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="ea.js"></script>
+  <script>
+    async function logout(){ try { await EA.logout(); } catch(error){ EA.showError(error); } }
+    (async()=>{
+      try {
+        const user=await EA.requireUser(); const profile=await EA.getProfile(user.id);
+        const header=document.getElementById('headerAuthBlock');
+        header.innerHTML=`<div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer"><div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div><span>${EA.escape(profile.name)}</span></div>`;
+        document.getElementById('profileName').textContent=profile.name;
+        document.getElementById('profileEmail').textContent=user.email || profile.email;
+        document.getElementById('profileAvatar').textContent=profile.name.charAt(0).toUpperCase();
+        const games=await EA.getMyHistory(profile.id);
+        const tournaments=games.filter(g=>g.game_mode==='tournament');
+        document.getElementById('statTournaments').textContent=tournaments.length ? '1+' : '0';
+        document.getElementById('statBest').textContent=await EA.getMyRating(profile.id);
+        const rankEl=document.getElementById('profileRank');
+        const rankName=profile.ranks?.name || 'Бронза';
+        const rankClass={'Платина':'platinum','Золото':'gold','Серебро':'silver','Бронза':'bronze'}[rankName] || 'bronze';
+        rankEl.innerHTML=`<span class="rank-badge rank-badge--${rankClass} rank-badge--lg">${EA.escape(rankName)}</span>`;
+        const history=document.getElementById('historyList');
+        if(!games.length) history.innerHTML='<p style="color:var(--text-muted)">Вы пока не сыграли ни одной игры.<br><br><a href="play.html?mode=tournament" class="btn btn--primary">Начать турнир</a></p>';
+        else games.forEach(game=>{
+          const date=new Date(game.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+          const label=game.game_mode==='tournament'?'Турнир':game.game_mode==='duel'?'Дуэль с ботом':'Тренировка';
+          const item=document.createElement('div'); item.className='history-item';
+          item.innerHTML=`<div><strong>${label}</strong><div style="font-size:13px;color:var(--text-muted)">${date}</div></div><div class="history-item__score">${game.points} баллов</div>`;
+          history.appendChild(item);
+        });
+      } catch(error){ EA.showError(error); }
+    })();
+  </script>
+</body>
+</html>
