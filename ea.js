@@ -28,40 +28,50 @@
     },
     async getProfile(userId) {
       const { data, error } = await client.from('players')
-        .select('id, auth_user_id, name, email, rank_id, created_at, ranks(name)')
+        .select('id, auth_user_id, name, email, rank_id, english_level, created_at, ranks(name)')
         .eq('auth_user_id', userId).maybeSingle();
       if (error) throw error;
-      if (!data) throw new Error('Профиль игрока не найден. Выполните supabase_migration.sql в SQL Editor.');
+      if (!data) throw new Error('Профиль игрока не найден. Выполните исходные миграции и supabase_v2_migration.sql в SQL Editor.');
       return data;
     },
-    async recordResult({mode='training', score=0, totalQuestions=0, opponentScore=null}) {
-      const { data, error } = await client.rpc('record_game_result', {
-        p_mode: mode, p_score: score, p_total_questions: totalQuestions, p_opponent_score: opponentScore
-      });
-      if (error) throw error;
-      return data;
-    },
-    async leaderboard(limit=10) {
-      const { data, error } = await client.rpc('get_leaderboard', { p_limit: limit });
+    async leaderboard(limit=10, scope='global', level=null) {
+      const { data, error } = await client.rpc('get_leaderboard', { p_limit: limit, p_scope: scope, p_level: level });
       if (error) throw error;
       return data || [];
     },
-    async getMyHistory(playerId) {
-      const { data, error } = await client.from('rating')
-        .select('id, points, last_game_mode, last_game_score, last_game_at')
-        .eq('player_id', playerId).maybeSingle();
+    async setEnglishLevel(level) {
+      const { data, error } = await client.rpc('set_my_english_level', { p_level: level });
       if (error) throw error;
-      if (!data || !data.last_game_mode) return [];
-      return [{ points: data.last_game_score ?? 0, game_mode: data.last_game_mode, created_at: data.last_game_at }];
+      return data;
     },
-    async getMyRating(playerId) {
-      const stats = await this.getMyStats(playerId);
-      return stats.points || 0;
-    },
-    async getMyStats(playerId) {
-      const { data, error } = await client.from('rating').select('points, tournaments_played, best_tournament_score').eq('player_id', playerId).maybeSingle();
+    async startGame(mode) {
+      const { data, error } = await client.rpc('start_game', { p_mode: mode });
       if (error) throw error;
-      return data || {points:0, tournaments_played:0, best_tournament_score:0};
+      return data;
+    },
+    async submitAnswer(sessionId, questionId, optionIndex) {
+      const { data, error } = await client.rpc('submit_game_answer', { p_session: sessionId, p_question_id: questionId, p_option_index: optionIndex });
+      if (error) throw error;
+      return data;
+    },
+    async finishGame(sessionId) {
+      const { data, error } = await client.rpc('finish_game', { p_session: sessionId });
+      if (error) throw error;
+      return data;
+    },
+    async getMyHistory(limit=10, offset=0) {
+      const { data, error } = await client.rpc('get_my_game_history', { p_limit: limit, p_offset: offset });
+      if (error) throw error;
+      return data || [];
+    },
+    async getLevelStats() {
+      // Статистика единая для игрока и не зависит от выбранного уровня.
+      const { data, error } = await client.rpc('get_my_rating_stats');
+      if (error) throw error;
+      return (data && data[0]) || {
+        points: 0, tournaments_played: 0, best_tournament_score: 0,
+        current_rank: 'Бронза', best_rank: 'Бронза'
+      };
     },
     async logout() {
       const { error } = await client.auth.signOut();
@@ -106,3 +116,30 @@
     redirectToAuth();
   });
 })();
+
+/* ============ ЛОГИКА БУРГЕР-МЕНЮ ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  const burgerBtn = document.getElementById('burgerBtn');
+  const navMenu = document.getElementById('navMenu');
+
+  if (burgerBtn && navMenu) {
+    // Открытие/закрытие по клику на бургер
+    burgerBtn.addEventListener('click', () => {
+      burgerBtn.classList.toggle('active');
+      navMenu.classList.toggle('nav--open');
+      
+      // Меняем aria-expanded для доступности
+      const isOpen = navMenu.classList.contains('nav--open');
+      burgerBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Закрытие меню при клике на любую ссылку внутри него
+    navMenu.querySelectorAll('.nav__link').forEach(link => {
+      link.addEventListener('click', () => {
+        burgerBtn.classList.remove('active');
+        navMenu.classList.remove('nav--open');
+        burgerBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+});

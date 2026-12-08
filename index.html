@@ -12,16 +12,17 @@
   <!-- ШАПКА -->
   <header class="header">
     <div class="container header__inner">
+      <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
       <a href="#" class="logo">
         <span class="logo__icon">EA</span>
         <span class="logo__text">English Arena</span>
       </a>
-      <nav class="nav">
+      <nav class="nav" id="navMenu">
         <a href="#modes" class="nav__link">Режимы</a>
-        <a href="duel.html" class="nav__link">Дуэли</a>
         <a href="#how" class="nav__link">Как проходит</a>
         <a href="#rating" class="nav__link">Рейтинг</a>
-        <a href="#how" class="nav__link">О проекте</a>
       </nav>
       <div id="headerAuthBlock"></div>
     </div>
@@ -31,14 +32,12 @@
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__content">
-        <p class="hero__badge">Геймификация + тестирование</p>
         <h1 class="hero__title">Соревнуйся в знании английского языка</h1>
         <p class="hero__subtitle">
-          Тренируйся, участвуй в турнирах, получай баллы, значки и обратную связь.
-          Игровые элементы дополняют обучение, а не заменяют его.
+          Тренируйся, участвуй в турнирах и получай баллы.
         </p>
         <div class="hero__actions">
-          <a href="#modes" class="btn btn--primary">Начать тренировку</a>
+          <a href="#modes" class="btn btn--primary"> Начать тренировку</a>
           <a href="#how" class="btn btn--ghost">Как это работает</a>
         </div>
         <ul class="hero__stats">
@@ -55,21 +54,14 @@
               <span class="demo-info__icon">📝</span>
               <div>
                 <strong>Разные форматы</strong>
-                <p>Тесты, пропуски, чтение</p>
+                <p>Тесты, пропуски</p>
               </div>
             </li>
             <li>
               <span class="demo-info__icon">🏆</span>
               <div>
-                <strong>Турниры и дуэли</strong>
+                <strong>Турниры</strong>
                 <p>Соревнуйся с друзьями</p>
-              </div>
-            </li>
-            <li>
-              <span class="demo-info__icon">📈</span>
-              <div>
-                <strong>Обратная связь</strong>
-                <p>Разбор ошибок после раунда</p>
               </div>
             </li>
           </ul>
@@ -78,61 +70,66 @@
     </div>
   </section>
 
-  <!-- РЕЖИМЫ -->
-  <section class="section" id="modes">
-    <div class="container">
-      <h2 class="section__title">Режимы площадки</h2>
-      <p class="section__lead">Два основных режима: тренировка без соревнования и турнир по расписанию.</p>
-      <div class="grid grid--3">
-        <article class="mode-card">
-          <div class="mode-card__icon">🎯</div>
-          <h3>Тренировка</h3>
-          <p>Выполнение заданий без соревнования. Можно повторять темы, смотреть объяснения ошибок и готовиться к турнирам.</p>
-          <ul class="checklist">
-            <li>Неограниченное число попыток</li>
-            <li>Разбор каждой ошибки</li>
-            <li>Постепенное усложнение уровней</li>
-          </ul>
-          <a href="play.html?mode=training" class="btn btn--primary btn--block">Тренироваться</a>
-        </article>
-        <article class="mode-card mode-card--accent">
-          <div class="mode-card__icon">🏆</div>
-          <h3>Турнир</h3>
-          <p>Участие в соревновании по расписанию. Единые правила, ограниченное время, личный рейтинг по итогам.</p>
-          <ul class="checklist">
-            <li>15 вопросов за 10 минут</li>
-            <li>Разный вес заданий по сложности</li>
-            <li>При равенстве баллов — время</li>
-          </ul>
-          <a href="play.html?mode=tournament" class="btn btn--gold btn--block">Участвовать</a>
-        </article>
-                <article class="mode-card mode-card--duel">
-          <div class="mode-card__icon">⚔️</div>
-          <h3>Дуэли</h3>
-          <p>Соревнование один на один в реальном времени. Оба игрока получают одинаковые вопросы — побеждает тот, кто наберёт больше баллов.</p>
-          <ul class="checklist">
-            <li>Одинаковые вопросы для обоих</li>
-            <li>При равенстве баллов — время</li>
-            <li>Против друга или бота</li>
-          </ul>
-          <a href="duel.html" class="btn btn--duel btn--block">Вызвать на дуэль</a>
-        </article>
-      </div>
-    </div>
-  </section>
+
 
   <!-- КАК ПРОХОДИТ СОРЕВНОВАНИЕ -->
   <section class="section section--muted" id="how">
     <div class="container">
       <h2 class="section__title">Как проходит соревнование</h2>
       <ol class="steps">
-        <li class="step"><span class="step__num">1</span><p>Участник выбирает турнир или получает приглашение.</p></li>
+        <li class="step"><span class="step__num">1</span><p>Участник выбирает турнир.</p></li>
         <li class="step"><span class="step__num">2</span><p>Ознакомляется с правилами и временем выполнения.</p></li>
         <li class="step"><span class="step__num">3</span><p>Отвечает на вопросы выбранной темы.</p></li>
         <li class="step"><span class="step__num">4</span><p>Система проверяет ответы по заранее заданным критериям.</p></li>
-        <li class="step"><span class="step__num">5</span><p>Участник получает результат и обратную связь.</p></li>
+        <li class="step"><span class="step__num">5</span><p>Участник получает результат.</p></li>
         <li class="step"><span class="step__num">6</span><p>Итоги формируют личный рейтинг.</p></li>
       </ol>
+    </div>
+  </section>
+
+    <!-- РЕЖИМЫ -->
+  <!-- РЕЖИМЫ -->
+  <section class="section pricing-section" id="modes">
+    <div class="container pricing-layout">
+
+      <!-- Левая колонка: текст + кнопка -->
+      <div class="pricing-intro">
+        <h2 class="pricing-title">Мы гибки<br>с нашими режимами</h2>
+        <p class="pricing-desc">
+          Вы быстро обнаружите, что English Arena — отличный тренажёр для путешествий по английскому.
+          Выполняйте задания где угодно: без ограничений по времени в тренировке
+          или соревнуйтесь в турнире с едиными правилами и ограниченным временем.
+          Практикуйтесь и получайте баллы.
+        </p>
+      </div>
+
+      <!-- Правая колонка: карточки режимов -->
+      <div class="pricing-list">
+
+        <article class="pricing-card">
+          <div class="pricing-card__bar pricing-card__bar--coral"></div>
+          <div class="pricing-card__body">
+            <h3 class="pricing-card__title">Тренировка <span class="pricing-card__price">∞ / попыток</span></h3>
+            <p class="pricing-card__text">
+              Бесплатный режим без соревнования. Повторяйте темы,
+              смотрите объяснения ошибок и готовьтесь к турнирам.
+            </p>
+            <a href="play.html?mode=training" class="btn btn--yellow">Начать тренировку →</a>
+          </div>
+        </article>
+
+        <article class="pricing-card">
+          <div class="pricing-card__bar pricing-card__bar--yellow"></div>
+          <div class="pricing-card__body">
+            <h3 class="pricing-card__title">Турнир <span class="pricing-card__price">15 вопросов / 10 мин</span></h3>
+            <p class="pricing-card__text">
+              Соревнование по расписанию: единые правила, ограниченное время,
+              личный рейтинг и место в общем зачёте по итогам.
+            </p>
+            <a href="play.html?mode=tournament" class="btn btn--yellow">Участвовать →</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -154,8 +151,24 @@
   <!-- РЕЙТИНГ -->
   <section class="section section--muted" id="rating">
     <div class="container">
-      <h2 class="section__title">Таблица рейтинга</h2>
-      <p class="section__lead">Пример таблицы результатов после раунда. При равенстве баллов выше тот, кто ответил быстрее.</p>
+      <div class="rating-header">
+        <h2 class="section__title" style="margin:0;">Таблица рейтинга</h2>
+        <button
+          id="refreshLeaderboardBtn"
+          class="btn btn--outline"
+          type="button"
+          aria-controls="globalLeaderboardBody"
+          aria-live="polite">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Обновить рейтинг</span>
+        </button>
+      </div>
+      <p class="section__lead">Сравнивайте результаты всех игроков или участников вашего уровня.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+        <button class="btn btn--primary" id="globalScopeBtn" type="button">Глобальный рейтинг</button>
+        <button class="btn btn--outline" id="levelScopeBtn" type="button">Мой уровень</button>
+      </div>
+      <p id="leaderboardError" class="leaderboard-error" role="alert" hidden></p>
       <div class="table-wrap">
         <table class="rating-table">
           <thead>
@@ -201,10 +214,8 @@
       </div>
       <div class="footer__links">
         <a href="#modes">Режимы</a>
-        <a href="duel.html">Дуэли</a>
         <a href="#how">Как проходит</a>
-        <a href="#rating">Рейтинг</a>
-        <a href="#how">О проекте</a>
+        <a href="#rating">Рейтинг</a> 
       </div>
     </div>
   </footer>
@@ -245,17 +256,188 @@
   <script src="config.js"></script>
   <script src="ea.js"></script>
   <script>
-    (async () => {
-      const header=document.getElementById('headerAuthBlock');
-      const tbody=document.getElementById('globalLeaderboardBody');
-      if (!EA.configured) { EA.showSetupError(); return; }
+      (() => {
+    // ====== Состояние ======
+    const state = {
+      loading: false,
+      error: null,
+      lastRowsHash: null, // для «данные не изменились»
+    };
+
+    // ====== DOM ======
+    const btn        = document.getElementById('refreshLeaderboardBtn');
+    const btnLabel   = btn.querySelector('.btn__label');
+    const tbody      = document.getElementById('globalLeaderboardBody');
+    const errorEl    = document.getElementById('leaderboardError');
+    const globalBtn = document.getElementById('globalScopeBtn');
+    const levelBtn = document.getElementById('levelScopeBtn');
+    let leaderboardScope = 'global';
+    let currentProfile = null;
+
+    // ====== Утилиты ======
+    const setBusy = (busy) => {
+      state.loading = busy;
+      btn.disabled = busy;
+      btn.setAttribute('aria-busy', String(busy));
+      tbody.setAttribute('aria-busy', String(busy));
+      btnLabel.textContent = busy ? 'Загрузка…' : 'Обновить рейтинг';
+    };
+
+    const setError = (message) => {
+      state.error = message;
+      if (!message) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+        return;
+      }
+      errorEl.hidden = false;
+      errorEl.textContent = message;
+    };
+
+    const escapeHtml = (s) => EA.escape(s); // уже есть в ea.js
+
+    const hashRows = (rows) => JSON.stringify(rows.map(r => [r.player_id, r.points]));
+
+    // ====== Загрузка с таймаутом ======
+    async function fetchLeaderboard({ limit = 10, timeoutMs = 10000 } = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
       try {
-        const user=await EA.requireUser();
-        const profile=await EA.getProfile(user.id); header.innerHTML=`<div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer"><div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div><span>${EA.escape(profile.name)}</span></div>`;
-        const rows=await EA.leaderboard(10);
-        if (tbody) { tbody.innerHTML=''; rows.forEach((player,index)=>{ const tr=document.createElement('tr'); const date=new Date(player.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}); const me=user && player.auth_user_id===user.id; const rank=player.rank_name?`<span class="rank-badge rank-badge--${EA.escape(player.rank_class)}" style="margin-left:8px">${EA.escape(player.rank_name)}</span>`:''; tr.innerHTML=`<td>${index+1}</td><td>${EA.escape(player.player_name)} ${me?'<span style="font-size:12px;color:var(--primary)">(Вы)</span>':''} ${rank}</td><td><b>${player.points}</b></td><td>${date}</td>`; if(me) tr.style.background='#fffbeb'; tbody.appendChild(tr); }); }
-      } catch(error) { EA.showError(error); }
+        // EA.leaderboard уже вызывает supabase.rpc('get_leaderboard')
+        // Чтобы прокинуть signal, пришлось бы переписать rpc — пока просто гонка:
+        const rows = await Promise.race([
+          EA.leaderboard(limit),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Таймаут: сервер не ответил за 10 секунд')), timeoutMs)
+          ),
+        ]);
+        return rows || [];
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ====== Рендер ======
+    function renderLeaderboard(rows, currentUserId) {
+      // Очистка — защита от дублей
+      tbody.textContent = '';
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'rating-empty';
+        td.textContent = 'Пока нет результатов. Станьте первым!';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      rows.forEach((player, index) => {
+        const tr = document.createElement('tr');
+        const isMe = currentUserId && player.auth_user_id === currentUserId;
+        if (isMe) tr.style.background = '#fffbeb';
+
+        const rank = player.rank_name
+          ? `<span class="rank-badge rank-badge--${escapeHtml(player.rank_class)}">${escapeHtml(player.rank_name)}</span>`
+          : '';
+
+        // textContent для имени — безопасно от XSS
+        const tdIndex = document.createElement('td');
+        tdIndex.textContent = String(index + 1);
+
+        const tdName = document.createElement('td');
+        tdName.appendChild(document.createTextNode(player.player_name + ' '));
+        if (isMe) {
+          const meSpan = document.createElement('span');
+          meSpan.style.cssText = 'font-size:12px;color:var(--primary)';
+          meSpan.textContent = '(Вы)';
+          tdName.appendChild(meSpan);
+        }
+        if (rank) {
+          const wrapper = document.createElement('span');
+          wrapper.innerHTML = rank; // rank уже экранирован
+          tdName.appendChild(wrapper);
+        }
+
+        const tdPoints = document.createElement('td');
+        const b = document.createElement('b');
+        b.textContent = String(player.points);
+        tdPoints.appendChild(b);
+
+        const tdDate = document.createElement('td');
+        tdDate.textContent = new Date(player.created_at).toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'short',
+        });
+
+        tr.append(tdIndex, tdName, tdPoints, tdDate);
+        frag.appendChild(tr);
+      });
+
+      tbody.appendChild(frag);
+    }
+
+    // ====== Высокоуровневая загрузка + рендер ======
+    let currentUser = null;
+
+    async function loadLeaderboard({ force = false } = {}) {
+      if (state.loading) return; // защита от двойного клика
+      setBusy(true);
+      setError(null);
+
+      try {
+        const rows = await EA.leaderboard(10, leaderboardScope, currentProfile?.english_level || 'A1');
+        const hash = hashRows(rows);
+
+        // Если данные не изменились — не перерисовываем (опционально)
+        if (!force && hash === state.lastRowsHash) {
+          return;
+        }
+
+        state.lastRowsHash = hash;
+        renderLeaderboard(rows, currentUser?.id ?? null);
+      } catch (err) {
+        console.error(err);
+        setError(err?.message || 'Не удалось загрузить рейтинг. Попробуйте ещё раз.');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ====== Инициализация ======
+    btn.addEventListener('click', () => loadLeaderboard({ force: true }));
+    globalBtn.addEventListener('click', () => { leaderboardScope='global'; globalBtn.className='btn btn--primary'; levelBtn.className='btn btn--outline'; loadLeaderboard({force:true}); });
+    levelBtn.addEventListener('click', () => { leaderboardScope='level'; levelBtn.className='btn btn--primary'; globalBtn.className='btn btn--outline'; loadLeaderboard({force:true}); });
+
+    (async () => {
+      if (!EA.configured) {
+        EA.showSetupError();
+        setError('Supabase не настроен.');
+        return;
+      }
+      try {
+        currentUser = await EA.requireUser();
+
+        // Профиль в шапку
+        const header = document.getElementById('headerAuthBlock');
+        const profile = await EA.getProfile(currentUser.id);
+        currentProfile = profile;
+        header.innerHTML = `
+          <div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer">
+            <div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div>
+            <span>${EA.escape(profile.name)}</span>
+          </div>`;
+
+        await loadLeaderboard({ force: true });
+      } catch (err) {
+        console.error(err);
+        setError(err?.message || 'Ошибка инициализации.');
+      }
     })();
+  })();
   </script>
 </body>
 </html>

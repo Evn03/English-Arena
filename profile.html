@@ -11,13 +11,15 @@
 
   <header class="header">
     <div class="container header__inner">
+      <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
       <a href="index.html" class="logo">
         <span class="logo__icon">EA</span>
         <span class="logo__text">English Arena</span>
       </a>
-      <nav class="nav">
+      <nav class="nav" id="navMenu">
         <a href="index.html#modes" class="nav__link">Режимы</a>
-        <a href="duel.html" class="nav__link">Дуэли</a>
         <a href="index.html#rating" class="nav__link">Рейтинг</a>
       </nav>
       <div id="headerAuthBlock"></div>
@@ -39,6 +41,10 @@
           <!-- Блок статистики -->
           <div class="profile-stats">
             <div class="stat-box">
+              <span class="stat-box__value" id="statPoints">0</span>
+              <span class="stat-box__label">Очки рейтинга</span>
+            </div>
+            <div class="stat-box">
               <span class="stat-box__value" id="statTournaments">0</span>
               <span class="stat-box__label">Турниров</span>
             </div>
@@ -48,11 +54,18 @@
             </div>
           </div>
 
-          <!-- Блок ранга -->
           <div class="profile-rank-box">
-            <p>Ваш лучший ранг</p>
-            <div id="profileRank">—</div>
+            <p>Текущий ранг</p><div id="profileRank">—</div>
+            <p style="margin-top:12px">Лучший ранг</p><div id="profileBestRank">—</div>
           </div>
+          <label class="field" style="display:block;margin:18px 0;text-align:left">
+            <span>Уровень английского</span>
+            <select id="englishLevel" style="width:100%;margin-top:8px">
+              <option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option>
+              <option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper-Intermediate</option><option value="C1">C1 — Advanced</option>
+            </select>
+          </label>
+          <p id="levelSaveStatus" style="font-size:12px;color:var(--text-muted)">При смене уровня рейтинг будет отображаться отдельно для выбранного уровня.</p>
 
           <!-- Кнопка выхода -->
           <button class="btn btn--danger btn--block" onclick="logout()">Выйти из аккаунта</button>
@@ -62,8 +75,11 @@
         <main class="profile-content">
           <div class="history-card">
             <h3>История игр</h3>
-            <div id="historyList" class="history-list">
-              <!-- Сюда рендерится история -->
+            <div id="historyList" class="history-list"></div>
+            <div id="historyPagination" class="history-pagination" style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:18px">
+              <button class="btn btn--outline" id="historyPrev" type="button">Назад</button>
+              <span id="historyPageLabel">Страница 1</span>
+              <button class="btn btn--outline" id="historyNext" type="button">Далее</button>
             </div>
           </div>
         </main>
@@ -91,33 +107,51 @@
   <script src="config.js"></script>
   <script src="ea.js"></script>
   <script>
-    async function logout(){ try { await EA.logout(); } catch(error){ EA.showError(error); } }
+    async function logout(){try{await EA.logout();}catch(error){EA.showError(error);}}
+    const PAGE_SIZE=10; let historyPage=0, historyTotal=0, activePlayerId=null;
+    const rankClass={'Платина':'platinum','Золото':'gold','Серебро':'silver','Бронза':'bronze'};
+    function renderRank(target,name){document.getElementById(target).innerHTML=`<span class="rank-badge rank-badge--${rankClass[name]||'bronze'} rank-badge--lg">${EA.escape(name||'Бронза')}</span>`;}
+    async function loadStats(){
+      const stats=await EA.getLevelStats();
+      document.getElementById('statPoints').textContent=stats.points||0;
+      document.getElementById('statTournaments').textContent=stats.tournaments_played||0;
+      document.getElementById('statBest').textContent=stats.best_tournament_score||0;
+      renderRank('profileRank',stats.current_rank); renderRank('profileBestRank',stats.best_rank);
+    }
+    async function loadHistory(){
+      const history=await EA.getMyHistory(PAGE_SIZE,historyPage*PAGE_SIZE);
+      const list=document.getElementById('historyList'); list.textContent='';
+      historyTotal=history.length?Number(history[0].total_count):0;
+      if(!history.length){list.innerHTML='<p style="color:var(--text-muted)">История игр пока пуста.</p>';}
+      history.forEach(game=>{
+        const date=new Date(game.created_at).toLocaleString('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+        const item=document.createElement('div');item.className='history-item';
+        const label=game.mode==='tournament'?'Турнир':'Тренировка';
+        item.innerHTML=`<div><strong>${label} · ${EA.escape(game.player_level)}</strong><div style="font-size:13px;color:var(--text-muted)">${date} · ${game.correct_count} из ${game.total_questions} верно</div></div><div class="history-item__score">${game.score} баллов</div>`;
+        list.appendChild(item);
+      });
+      const pages=Math.max(1,Math.ceil(historyTotal/PAGE_SIZE));
+      document.getElementById('historyPageLabel').textContent=`Страница ${historyPage+1} из ${pages}`;
+      document.getElementById('historyPrev').disabled=historyPage===0;
+      document.getElementById('historyNext').disabled=historyPage+1>=pages;
+      document.getElementById('historyPagination').style.display=historyTotal>PAGE_SIZE?'flex':'none';
+    }
+    document.getElementById('historyPrev').addEventListener('click',async()=>{if(historyPage>0){historyPage--;try{await loadHistory();}catch(e){EA.showError(e);}}});
+    document.getElementById('historyNext').addEventListener('click',async()=>{if((historyPage+1)*PAGE_SIZE<historyTotal){historyPage++;try{await loadHistory();}catch(e){EA.showError(e);}}});
+    document.getElementById('englishLevel').addEventListener('change',async e=>{
+      const select=e.target;select.disabled=true;
+      try{await EA.setEnglishLevel(select.value);window.currentLevel=select.value;historyPage=0;await loadStats();document.getElementById('levelSaveStatus').textContent='Уровень сохранён. Очки и общий рейтинг не изменились.';}
+      catch(error){EA.showError(error);select.value=window.currentLevel;}
+      finally{select.disabled=false;}
+    });
     (async()=>{
-      try {
-        const user=await EA.requireUser(); const profile=await EA.getProfile(user.id);
-        const header=document.getElementById('headerAuthBlock');
-        header.innerHTML=`<div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer"><div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div><span>${EA.escape(profile.name)}</span></div>`;
-        document.getElementById('profileName').textContent=profile.name;
-        document.getElementById('profileEmail').textContent=user.email || profile.email;
-        document.getElementById('profileAvatar').textContent=profile.name.charAt(0).toUpperCase();
-        const games=await EA.getMyHistory(profile.id);
-        const tournaments=games.filter(g=>g.game_mode==='tournament');
-        document.getElementById('statTournaments').textContent=tournaments.length ? '1+' : '0';
-        document.getElementById('statBest').textContent=await EA.getMyRating(profile.id);
-        const rankEl=document.getElementById('profileRank');
-        const rankName=profile.ranks?.name || 'Бронза';
-        const rankClass={'Платина':'platinum','Золото':'gold','Серебро':'silver','Бронза':'bronze'}[rankName] || 'bronze';
-        rankEl.innerHTML=`<span class="rank-badge rank-badge--${rankClass} rank-badge--lg">${EA.escape(rankName)}</span>`;
-        const history=document.getElementById('historyList');
-        if(!games.length) history.innerHTML='<p style="color:var(--text-muted)">Вы пока не сыграли ни одной игры.<br><br><a href="play.html?mode=tournament" class="btn btn--primary">Начать турнир</a></p>';
-        else games.forEach(game=>{
-          const date=new Date(game.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-          const label=game.game_mode==='tournament'?'Турнир':game.game_mode==='duel'?'Дуэль с ботом':'Тренировка';
-          const item=document.createElement('div'); item.className='history-item';
-          item.innerHTML=`<div><strong>${label}</strong><div style="font-size:13px;color:var(--text-muted)">${date}</div></div><div class="history-item__score">${game.points} баллов</div>`;
-          history.appendChild(item);
-        });
-      } catch(error){ EA.showError(error); }
+      try{
+        const user=await EA.requireUser();const profile=await EA.getProfile(user.id);activePlayerId=profile.id;window.currentLevel=profile.english_level||'A1';
+        document.getElementById('headerAuthBlock').innerHTML=`<div class="user-profile" onclick="location.href='profile.html'" style="cursor:pointer"><div class="user-avatar">${EA.escape(profile.name.charAt(0).toUpperCase())}</div><span>${EA.escape(profile.name)}</span></div>`;
+        document.getElementById('profileName').textContent=profile.name;document.getElementById('profileEmail').textContent=user.email||profile.email;document.getElementById('profileAvatar').textContent=profile.name.charAt(0).toUpperCase();
+        document.getElementById('englishLevel').value=window.currentLevel;
+        await Promise.all([loadStats(),loadHistory()]);
+      }catch(error){EA.showError(error);}
     })();
   </script>
 </body>
